@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env
+.env.local
+*.log
+.DS_Store
+coverage/
+cypress/videos/
+cypress/screenshots/
+tsconfig.tsbuildinfo
+next-env.d.ts

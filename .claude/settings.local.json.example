@@ -1,0 +1,41 @@
+{
+  "_comment": "Copie este arquivo para .claude/settings.local.json e ajuste para o seu ambiente local. settings.local.json está no .gitignore — é pessoal, não entra no repo. Aqui você ativa auto mode, permissions extras e atalhos que só fazem sentido na sua máquina.",
+
+  "_howToUse": [
+    "1. cp .claude/settings.local.json.example .claude/settings.local.json",
+    "2. Remova os campos _comment / _howToUse (JSON não tem comentários nativos).",
+    "3. Ajuste 'permissions.allow' para os comandos que você quer auto-aprovar.",
+    "4. Para ativar Auto Mode, use Shift+Tab 2x na sessão (não vai no settings; é runtime).",
+    "5. Nunca commite settings.local.json — nunca ative --dangerously-skip-permissions na main."
+  ],
+
+  "permissions": {
+    "allow": [
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(npm run cypress:run)",
+      "Bash(npm run e2e)",
+      "Bash(npm run db:migrate)",
+      "Bash(npm run db:reset)",
+      "Bash(npm run db:seed)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx prisma *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Read(**)",
+      "Grep(**)",
+      "Glob(**)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git reset --hard *)",
+      "Bash(rm -rf *)",
+      "Bash(npx prisma migrate reset *)"
+    ]
+  },
+
+  "env": {
+    "NEXT_TELEMETRY_DISABLED": "1"
+  }
+}

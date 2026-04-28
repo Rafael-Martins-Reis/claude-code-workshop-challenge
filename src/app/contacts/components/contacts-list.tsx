@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 
 import type { ContactProps } from "@/domains/contacts/domain/contact.types";
 import { searchContactsAction } from "@/domains/contacts/presentation/actions/contact.actions";
@@ -85,14 +86,23 @@ export function ContactsList({ initialContacts }: Props) {
             {contacts.length} {contacts.length === 1 ? "contato" : "contatos"}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleOpenCreate}
-          data-cy="contacts-create-button"
-          className="rounded-md bg-amber-500 text-zinc-950 font-medium px-4 py-2 text-sm hover:bg-amber-400 transition shadow-sm"
-        >
-          Novo contato
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/contacts/import"
+            data-cy="contacts-import-link"
+            className="rounded-md border border-zinc-800 text-zinc-100 font-medium px-4 py-2 text-sm hover:bg-zinc-900 transition"
+          >
+            Importar CSV
+          </Link>
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            data-cy="contacts-create-button"
+            className="rounded-md bg-amber-500 text-zinc-950 font-medium px-4 py-2 text-sm hover:bg-amber-400 transition shadow-sm"
+          >
+            Novo contato
+          </button>
+        </div>
       </div>
 
       <div className="space-y-3">

@@ -6,8 +6,15 @@ import { PrismaContactRepository } from "@/domains/contacts/infrastructure/prism
 import type { ContactProps } from "@/domains/contacts/domain/contact.types";
 
 import { ContactsList } from "./components/contacts-list";
+import { ImportSuccessBanner } from "./components/import-success-banner";
 
-export default async function ContactsPage() {
+type SearchParams = Promise<{ imported?: string; dropped?: string }>;
+
+export default async function ContactsPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
@@ -15,5 +22,14 @@ export default async function ContactsPage() {
   const contacts = await service.list.execute({ userId: session.user.id });
   const initial: ContactProps[] = contacts.map((c) => c.toJSON());
 
-  return <ContactsList initialContacts={initial} />;
+  const params = await searchParams;
+  const importedCount = params.imported ? Number(params.imported) : null;
+  const droppedCount = params.dropped ? Number(params.dropped) : null;
+
+  return (
+    <div className="space-y-4">
+      <ImportSuccessBanner imported={importedCount} dropped={droppedCount} />
+      <ContactsList initialContacts={initial} />
+    </div>
+  );
 }

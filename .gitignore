@@ -7,5 +7,6 @@ node_modules/
 coverage/
 cypress/videos/
 cypress/screenshots/
+cypress/fixtures/imports/too-large.csv
 tsconfig.tsbuildinfo
 next-env.d.ts

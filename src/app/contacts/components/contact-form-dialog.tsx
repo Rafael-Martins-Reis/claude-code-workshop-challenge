@@ -80,6 +80,11 @@ export function ContactFormDialog({
     if (!open && el.open) el.close();
   }, [open]);
 
+  // Sincroniza estado interno do form com a prop externa `open`/`editing`
+  // ao reabrir o dialog — caso legítimo de "sync external state into React"
+  // descrito na docs do React 19. Reescrever via `key` exigiria mexer no
+  // parent (fora de escopo deste PR de imports).
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!open) return;
     setFieldError(null);
@@ -96,6 +101,7 @@ export function ContactFormDialog({
         : emptyForm,
     );
   }, [open, editing]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();

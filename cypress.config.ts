@@ -2,6 +2,8 @@ import { defineConfig } from 'cypress';
 import { PrismaClient, Prisma } from '@prisma/client';
 import { faker } from '@faker-js/faker';
 import bcrypt from 'bcryptjs';
+import fs from 'fs';
+import path from 'path';
 
 const prisma = new PrismaClient();
 
@@ -81,6 +83,42 @@ export default defineConfig({
          * para o delegate correspondente. Um só ponto de I/O com o banco — todos os
          * helpers de seed/cleanup vivem em `cypress/support/api/` e chamam este task.
          */
+        /**
+         * Gera um arquivo CSV com tamanho definido em MB no diretório de fixtures.
+         * Usado para testar validação de tamanho (IMPORT_FILE_TOO_LARGE) sem commitar
+         * binários pesados no repositório.
+         */
+        async writeCsvFixture({
+          relativePath,
+          sizeMb,
+        }: {
+          relativePath: string;
+          sizeMb: number;
+        }) {
+          const fixturesDir = path.join(process.cwd(), 'cypress', 'fixtures');
+          const fullPath = path.join(fixturesDir, relativePath);
+          // Garante que o diretório pai existe
+          fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+
+          const targetBytes = sizeMb * 1024 * 1024;
+          // Cabeçalho CSV + linhas repetidas até atingir o tamanho alvo
+          const header = 'Nome,Email,Telefone\n';
+          const row = 'Linha Padding,padding@example.com,+55 11 90000-0000\n';
+          const rowCount = Math.ceil((targetBytes - header.length) / row.length);
+
+          const stream = fs.createWriteStream(fullPath);
+          stream.write(header);
+          for (let i = 0; i < rowCount; i++) {
+            stream.write(row);
+          }
+          await new Promise<void>((resolve, reject) => {
+            stream.end((err?: Error | null) => (err ? reject(err) : resolve()));
+          });
+
+          const stat = fs.statSync(fullPath);
+          return { path: fullPath, bytes: stat.size };
+        },
+
         async prismaQuery(payload: PrismaQueryPayload) {
           const delegate = prisma[payload.model as keyof PrismaClient];
           if (!delegate || typeof delegate !== 'object') {

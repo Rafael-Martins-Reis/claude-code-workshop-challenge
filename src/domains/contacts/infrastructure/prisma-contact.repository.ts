@@ -47,9 +47,26 @@ export class PrismaContactRepository implements IContactRepository {
     return rows.map(ContactMapper.toDomain);
   }
 
-  async create(contact: Contact): Promise<Contact> {
+  async findByEmails(userId: string, emails: string[]): Promise<Contact[]> {
+    if (emails.length === 0) return [];
+    // Prisma 6 não suporta `{ in: [...], mode: "insensitive" }` na mesma
+    // cláusula — `mode` só vale para operadores escalares. Usamos OR de
+    // `equals + insensitive`, mesmo padrão do findByEmail singular acima.
+    const rows = await prisma.contact.findMany({
+      where: {
+        userId,
+        OR: emails.map((email) => ({
+          email: { equals: email, mode: "insensitive" as const },
+        })),
+      },
+    });
+    return rows.map(ContactMapper.toDomain);
+  }
+
+  async create(contact: Contact, tx?: Prisma.TransactionClient): Promise<Contact> {
+    const client = tx ?? prisma;
     const data = ContactMapper.toPersistence(contact);
-    const row = await prisma.contact.create({ data });
+    const row = await client.contact.create({ data });
     return ContactMapper.toDomain(row);
   }
 
